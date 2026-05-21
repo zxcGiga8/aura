@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Настройки{% endblock %}
+{% block content %}
+<h1 class="page-title">Настройки</h1>
+<form action="{{ url_for('settings_page') }}" method="post">
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">Панель</div>
+<div class="form-group">
+<label class="form-label">Логин</label>
+<input type="text" name="panel_login" class="form-input" value="{{ settings.panel_login or '' }}" required>
+</div>
+<div class="form-group">
+<label class="form-label">Новый пароль</label>
+<div class="password-wrap">
+<input type="password" name="panel_password" class="form-input" placeholder="Оставьте пустым">
+<button type="button" class="toggle-pass">👁</button>
+</div>
+</div>
+</div>
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">MW API</div>
+<p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px">Ключ из <a href="https://t.me/mwvpnbot" target="_blank">@mwvpnbot</a></p>
+<div class="form-group">
+<label class="form-label">API Ключ</label>
+<div class="password-wrap">
+<input type="password" name="mwshark_api_key" class="form-input" value="{{ settings.mwshark_api_key or '' }}" required>
+<button type="button" class="toggle-pass">👁</button>
+</div>
+</div>
+</div>
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">Telegram Бот</div>
+<div class="form-group">
+<label class="form-label">Токен</label>
+<div class="password-wrap">
+<input type="password" name="telegram_bot_token" class="form-input" value="{{ settings.telegram_bot_token or '' }}" required>
+<button type="button" class="toggle-pass">👁</button>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">Username (без @)</label>
+<input type="text" name="telegram_bot_username" class="form-input" value="{{ settings.telegram_bot_username or '' }}" required>
+</div>
+<div class="form-group">
+<label class="form-label">Admin Telegram ID</label>
+<input type="text" name="admin_telegram_id" class="form-input" value="{{ settings.admin_telegram_id or '' }}" required>
+</div>
+</div>
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">Поддержка</div>
+<div class="form-group">
+<label class="form-label">URL поддержки</label>
+<input type="text" name="support_user" class="form-input" value="{{ settings.support_user or '' }}">
+</div>
+<div class="form-group">
+<label class="form-label">Токен Support-бота</label>
+<div class="password-wrap">
+<input type="password" name="support_bot_token" class="form-input" value="{{ settings.support_bot_token or '' }}">
+<button type="button" class="toggle-pass">👁</button>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">ID группы поддержки</label>
+<input type="text" name="support_group_id" class="form-input" value="{{ settings.support_group_id or '' }}">
+</div>
+</div>
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">Реферальная программа</div>
+<div class="form-group">
+<div class="form-check">
+<input type="hidden" name="enable_referrals" value="false">
+<input type="checkbox" id="enable_referrals" name="enable_referrals" value="true" {% if settings.enable_referrals == 'true' %}checked{% endif %}>
+<label for="enable_referrals">Включить</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">Мин. сумма вывода</label>
+<input type="number" name="minimum_withdrawal" class="form-input" value="{{ settings.minimum_withdrawal or '10' }}">
+</div>
+<div class="form-group">
+<label class="form-label">% пригласившему</label>
+<input type="number" name="referral_percentage" class="form-input" value="{{ settings.referral_percentage or '10' }}">
+</div>
+<div class="form-group">
+<label class="form-label">Скидка новому (%)</label>
+<input type="number" name="referral_discount" class="form-input" value="{{ settings.referral_discount or '5' }}">
+</div>
+</div>
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">Пробный период</div>
+<div class="form-group">
+<div class="form-check">
+<input type="hidden" name="trial_enabled" value="false">
+<input type="checkbox" id="trial_enabled" name="trial_enabled" value="true" {% if settings.trial_enabled == 'true' %}checked{% endif %}>
+<label for="trial_enabled">Включить</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">Дней</label>
+<input type="number" name="trial_duration_days" class="form-input" value="{{ settings.trial_duration_days or '3' }}">
+</div>
+</div>
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">Контент</div>
+<div class="form-group">
+<label class="form-label">О проекте</label>
+<textarea name="about_text" class="form-input" rows="3">{{ settings.about_text or "" }}</textarea>
+</div>
+<div class="form-group">
+<label class="form-label">Текст поддержки</label>
+<textarea name="support_text" class="form-input" rows="3">{{ settings.support_text or "" }}</textarea>
+</div>
+<div class="form-group">
+<label class="form-label">URL Условий</label>
+<input type="url" name="terms_url" class="form-input" value="{{ settings.terms_url or '' }}">
+</div>
+<div class="form-group">
+<label class="form-label">URL Политики</label>
+<input type="url" name="privacy_url" class="form-input" value="{{ settings.privacy_url or '' }}">
+</div>
+<div class="form-group">
+<label class="form-label">URL Канала</label>
+<input type="url" name="channel_url" class="form-input" value="{{ settings.channel_url or '' }}">
+</div>
+<div class="form-group">
+<div class="form-check">
+<input type="hidden" name="force_subscription" value="false">
+<input type="checkbox" id="force_subscription" name="force_subscription" value="true" {% if settings.force_subscription == 'true' %}checked{% endif %}>
+<label for="force_subscription">Обязательная подписка</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">Инструкция Android</label>
+<input type="url" name="android_url" class="form-input" value="{{ settings.android_url or '' }}">
+</div>
+<div class="form-group">
+<label class="form-label">Инструкция iOS</label>
+<input type="url" name="ios_url" class="form-input" value="{{ settings.ios_url or '' }}">
+</div>
+<div class="form-group">
+<label class="form-label">Инструкция Windows</label>
+<input type="url" name="windows_url" class="form-input" value="{{ settings.windows_url or '' }}">
+</div>
+<div class="form-group">
+<label class="form-label">Инструкция Linux</label>
+<input type="url" name="linux_url" class="form-input" value="{{ settings.linux_url or '' }}">
+</div>
+</div>
+<button type="submit" class="btn btn-primary" style="width:100%">Сохранить</button>
+</form>
+{% endblock %}

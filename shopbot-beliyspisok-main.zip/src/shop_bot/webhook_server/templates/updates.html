@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Обновления{% endblock %}
+{% block content %}
+<h1 class="page-title">Обновления</h1>
+<div class="grid-2">
+<div>
+<div class="card" style="margin-bottom:24px">
+<div class="card-title">Текущая версия</div>
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+<div style="font-size:2rem;font-weight:700;color:var(--primary)">v{{ current_version }}</div>
+<div id="versionStatus" style="font-size:.875rem;color:var(--text-muted)">Нажмите "Проверить"</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="checkUpdates()" class="btn btn-ghost btn-sm" id="checkBtn">🔄 Проверить</button>
+<button onclick="forceUpdate()" class="btn btn-primary btn-sm" id="updateBtn" style="display:none">⬇️ Обновить</button>
+</div>
+</div>
+<div class="card" id="updateInfo" style="display:none">
+<div class="card-title">Доступно обновление</div>
+<div style="margin-bottom:16px">
+<div style="font-size:1.5rem;font-weight:600;color:var(--success)" id="latestVersion"></div>
+</div>
+<div id="releaseChangelog" style="background:var(--bg-input);padding:16px;border-radius:8px;font-size:.875rem;max-height:200px;overflow-y:auto;white-space:pre-wrap"></div>
+<div style="margin-top:16px">
+<a id="releaseUrl" href="#" target="_blank" class="btn btn-ghost btn-sm">📄 GitHub</a>
+</div>
+</div>
+<div class="card" id="noUpdate" style="display:none">
+<div style="text-align:center;padding:20px">
+<div style="font-size:3rem;margin-bottom:8px">✅</div>
+<div style="font-size:1.125rem;font-weight:500">Последняя версия</div>
+</div>
+</div>
+</div>
+<div>
+<div class="card">
+<div class="card-title">Changelog</div>
+<div id="changelogContent" style="font-size:.875rem;line-height:1.8;color:var(--text-muted)">Загрузка...</div>
+</div>
+</div>
+</div>
+<script>
+function checkUpdates(){
+document.getElementById('checkBtn').disabled=true;
+document.getElementById('checkBtn').textContent='...';
+fetch('/api/check-update').then(r=>r.json()).then(data=>{
+document.getElementById('checkBtn').disabled=false;
+document.getElementById('checkBtn').textContent='🔄 Проверить';
+console.log('Update check result:', data);
+if(data.error){
+document.getElementById('versionStatus').innerHTML='<span style="color:var(--danger)">Ошибка: '+data.error+'</span>';
+return;
+}
+if(data.has_update){
+document.getElementById('versionStatus').innerHTML='<span style="color:var(--warning)">Доступно обновление</span><br><small style="color:var(--text-muted)">Локальный: '+data.local_commit+' → GitHub: '+data.remote_commit+'</small>';
+document.getElementById('updateInfo').style.display='block';
+document.getElementById('noUpdate').style.display='none';
+document.getElementById('latestVersion').textContent='Коммит: '+data.remote_commit;
+document.getElementById('releaseChangelog').textContent=data.changelog||'Нет описания';
+document.getElementById('releaseUrl').href=data.url;
+document.getElementById('updateBtn').style.display='inline-flex';
+}else{
+document.getElementById('versionStatus').innerHTML='<span style="color:var(--success)">Актуальная</span><br><small style="color:var(--text-muted)">Коммит: '+data.local_commit+'</small>';
+document.getElementById('updateInfo').style.display='none';
+document.getElementById('noUpdate').style.display='block';
+document.getElementById('updateBtn').style.display='none';
+}
+}).catch((e)=>{
+document.getElementById('checkBtn').disabled=false;
+document.getElementById('checkBtn').textContent='🔄 Проверить';
+document.getElementById('versionStatus').innerHTML='<span style="color:var(--danger)">Ошибка соединения</span>';
+console.error('Update check error:', e);
+});
+}
+function forceUpdate(){
+if(!confirm('Обновить? После потребуется: docker-compose restart'))return;
+document.getElementById('updateBtn').disabled=true;
+document.getElementById('updateBtn').textContent='...';
+fetch('/api/do-update',{method:'POST'}).then(r=>r.json()).then(data=>{
+if(data.success){alert('✅ '+data.message);location.reload();}
+else{alert('❌ '+data.message);document.getElementById('updateBtn').disabled=false;document.getElementById('updateBtn').textContent='⬇️ Обновить';}
+}).catch(e=>{alert('Ошибка: '+e);document.getElementById('updateBtn').disabled=false;document.getElementById('updateBtn').textContent='⬇️ Обновить';});
+}
+function loadChangelog(){
+fetch('/api/changelog').then(r=>r.json()).then(data=>{
+if(data.success){
+const md=data.content;
+let html=md
+.replace(/^# (.+)$/gm,'<h2 style="color:var(--text);margin:0 0 16px">$1</h2>')
+.replace(/^## \[(.+?)\] - (.+)$/gm,'<div style="font-weight:600;color:var(--primary);margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">v$1 <span style="font-weight:400;color:var(--text-muted);font-size:.8rem">$2</span></div>')
+.replace(/^### (.+)$/gm,'<div style="font-weight:500;margin-top:12px;color:var(--text)">$1</div>')
+.replace(/^- \[.\] (.+)$/gm,'<div style="margin-left:16px;color:var(--text-muted)">☐ $1</div>')
+.replace(/^- (.+)$/gm,'<div style="margin-left:16px">• $1</div>')
+.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+.replace(/---/g,'')
+.replace(/\n\n+/g,'<br>');
+document.getElementById('changelogContent').innerHTML=html;
+}else{
+document.getElementById('changelogContent').textContent='Не удалось загрузить';
+}
+}).catch(()=>{document.getElementById('changelogContent').textContent='Ошибка загрузки';});
+}
+loadChangelog();
+</script>
+{% endblock %}

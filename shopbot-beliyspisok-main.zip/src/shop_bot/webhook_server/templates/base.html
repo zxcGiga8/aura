@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Панель управления{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<button class="sidebar-close" id="sidebarClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+<div class="sidebar-logo">⚡ MW LLC</div>
+<nav class="sidebar-nav">
+<a href="{{ url_for('dashboard_page') }}" class="nav-item {% if request.endpoint == 'dashboard_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+<span>Dashboard</span>
+</a>
+<a href="{{ url_for('users_page') }}" class="nav-item {% if request.endpoint == 'users_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+<span>Пользователи</span>
+</a>
+<a href="{{ url_for('transactions_page') }}" class="nav-item {% if request.endpoint == 'transactions_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+<span>Транзакции</span>
+</a>
+<a href="{{ url_for('api_stats_page') }}" class="nav-item {% if request.endpoint == 'api_stats_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+<span>API Статистика</span>
+</a>
+<a href="{{ url_for('broadcast_page') }}" class="nav-item {% if request.endpoint == 'broadcast_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+<span>Рассылка</span>
+</a>
+<a href="{{ url_for('plans_page') }}" class="nav-item {% if request.endpoint == 'plans_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+<span>Тарифы</span>
+</a>
+<a href="{{ url_for('branding_page') }}" class="nav-item {% if request.endpoint == 'branding_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+<span>Брендинг</span>
+</a>
+<a href="{{ url_for('payments_page') }}" class="nav-item {% if request.endpoint == 'payments_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+<span>Платежи</span>
+</a>
+<a href="{{ url_for('settings_page') }}" class="nav-item {% if request.endpoint == 'settings_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+<span>Настройки</span>
+</a>
+<a href="{{ url_for('logs_page') }}" class="nav-item {% if request.endpoint == 'logs_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+<span>Логи</span>
+</a>
+<a href="{{ url_for('updates_page') }}" class="nav-item {% if request.endpoint == 'updates_page' %}active{% endif %}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"/></svg>
+<span>Обновления</span>
+</a>
+</nav>
+</aside>
+<div class="main">
+<header class="header">
+<div class="header-left">
+<button class="menu-toggle" id="menuToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+<div class="bot-status">
+<span class="dot {% if bot_status.shop_bot_running %}on{% else %}off{% endif %}"></span>
+<span>Shop</span>
+{% if bot_status.shop_bot_running %}
+<form action="{{ url_for('stop_shop_bot_route') }}" method="post"><button type="submit" class="btn btn-danger btn-xs">Stop</button></form>
+{% else %}
+<form action="{{ url_for('start_shop_bot_route') }}" method="post"><button type="submit" class="btn btn-success btn-xs">Start</button></form>
+{% endif %}
+</div>
+<div class="bot-status">
+<span class="dot {% if bot_status.support_bot_running %}on{% else %}off{% endif %}"></span>
+<span>Support</span>
+{% if bot_status.support_bot_running %}
+<form action="{{ url_for('stop_support_bot_route') }}" method="post"><button type="submit" class="btn btn-danger btn-xs">Stop</button></form>
+{% else %}
+<form action="{{ url_for('start_support_bot_route') }}" method="post"><button type="submit" class="btn btn-success btn-xs">Start</button></form>
+{% endif %}
+</div>
+</div>
+<div class="header-right">
+<button type="button" class="btn btn-ghost btn-sm" id="openGuide">Подсказки</button>
+<div id="updateBanner" style="display:none" class="update-banner">
+<span>🆕 Доступно обновление <strong id="newVersion"></strong></span>
+<button onclick="doUpdate()" class="btn btn-success btn-xs">Обновить</button>
+<button onclick="hideUpdate()" class="btn btn-ghost btn-xs">×</button>
+</div>
+<span style="font-size:.75rem;color:var(--text-muted)">v{{ app_version }}</span>
+<form action="{{ url_for('logout_page') }}" method="post"><button type="submit" class="btn btn-ghost btn-sm">Выйти</button></form>
+</div>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div style="padding:16px 32px 0">
+{% for category, message in messages %}
+<div class="flash flash-{{ category }}">{{ message }}</div>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+<main class="content">{% block content %}{% endblock %}</main>
+<footer style="text-align:center;padding:20px;font-size:.75rem;color:var(--text-muted);border-top:1px solid var(--border);margin-top:auto">
+© 2026 MW LLC. All rights reserved.
+</footer>
+</div>
+</div>
+<div class="guide-overlay" id="guideOverlay">
+  <div class="guide-panel">
+    <div class="guide-header">
+      <div>
+        <div class="guide-title">Что делает каждая кнопка</div>
+        <p class="setup-subtext" style="margin:6px 0 0">Короткая памятка по навигации и действиям в панели.</p>
+      </div>
+      <button class="guide-close" id="guideClose" type="button">Закрыть</button>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-item"><div class="guide-icon">S</div><div class="guide-text"><strong>Start/Stop Shop</strong><span>Запускает или останавливает основной бот для продаж.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">U</div><div class="guide-text"><strong>Support Bot</strong><span>Включает бот поддержки и пересылает диалоги в вашу группу.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">D</div><div class="guide-text"><strong>Dashboard</strong><span>Общая статистика, графики и последние покупки.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">U</div><div class="guide-text"><strong>Пользователи</strong><span>Карточки клиентов, ключи, блокировки и ручные сообщения.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">T</div><div class="guide-text"><strong>Транзакции</strong><span>История оплат с суммами и методами.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">P</div><div class="guide-text"><strong>Тарифы</strong><span>Настройка длительности и стоимости подписок.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">Pay</div><div class="guide-text"><strong>Платежи</strong><span>Подключение YooKassa, Platega, CryptoBot или Heleket.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">✉</div><div class="guide-text"><strong>Рассылка</strong><span>Отправка сообщения всем пользователям в пару кликов.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">B</div><div class="guide-text"><strong>Брендинг</strong><span>Логотип, обложка и тексты, которые видят пользователи.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">L</div><div class="guide-text"><strong>Логи</strong><span>Онлайн-логи бота, вебхуков и запросов к API.</span></div></div>
+      <div class="guide-item"><div class="guide-icon">Up</div><div class="guide-text"><strong>Обновления</strong><span>Проверка версии, changelog и автообновление проекта.</span></div></div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
